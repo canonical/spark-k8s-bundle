@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import time
@@ -22,7 +23,6 @@ import jubilant
 import pytest
 import yaml
 from dotenv import load_dotenv
-from psutil import Process
 from spark8t.utils import PropertyFile
 from tenacity import retry, stop_after_attempt
 
