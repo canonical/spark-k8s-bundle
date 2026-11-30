@@ -12,4 +12,4 @@
 
 ## Checklist
 
-- [ ] My code changes align with the [contributing guidelines](https://github.com/canonical/spark-k8s-bundle/blob/main/CONTRIBUTING.md#before-you-open-a-pull-request).
+- [ ] My code changes align with the [contributing guidelines](https://github.com/canonical/spark-k8s-bundle/blob/HEAD/CONTRIBUTING.md#before-you-open-a-pull-request).
