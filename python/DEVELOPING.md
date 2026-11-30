@@ -1,6 +1,6 @@
 # Developing spark-k8s-test
 
-`spark-k8s-test` is the Python package in this folder. It provides utilities and CLI commands to test Charmed Apache Spark on Kubernetes.
+`spark-k8s-test` is the Python package in this folder. It provides utilities and fixtures for writing Charmed Apache Spark tests.
 
 To build and develop the package, we recommend using [Poetry](https://python-poetry.org/). For installing Poetry on different platforms, see the [Poetry installation guide](https://python-poetry.org/docs/#installation).
 
@@ -28,7 +28,7 @@ The project uses [tox](https://tox.wiki/en/latest/) for running CI/CD pipelines.
 You can create an environment for development with `tox`:
 
 ```shell
-tox devenv -e integration
+tox devenv -e unit
 source venv/bin/activate
 ```
 
@@ -37,10 +37,10 @@ source venv/bin/activate
 Using tox you can also run several operations, such as
 
 ```shell
-tox run -e fmt           # update your code according to linting rules
-tox run -e lint          # code style
-tox run -e unit          # unit tests
-tox run -e integration   # integration tests
-tox run -e all-tests     # unit+integration tests
-tox                      # runs 'lint' and 'unit' environments
+tox run -e format                 # update your code according to linting rules
+tox run -e lint                   # code style
+tox run -e unit                   # unit tests
+tox run -e integration-<domain>   # <domain> integration tests
 ```
+
+Replace `<domain>` with one of `basic`, `bundle`, `sparkjob`, `kyuubi`, `object-storage` or `backup-restore`. To see all available environments, run `tox list`.
