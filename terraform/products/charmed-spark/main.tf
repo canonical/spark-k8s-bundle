@@ -309,6 +309,12 @@ module "kyuubi" {
   ) : null
 }
 
+resource "juju_offer" "metastore" {
+  model_uuid       = local.model_uuid
+  application_name = module.metastore.app_name
+  endpoints        = ["database"]
+}
+
 
 resource "juju_access_secret" "private_key_secret_access" {
   depends_on = [
