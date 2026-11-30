@@ -6,7 +6,7 @@ This document explains the processes and practices for contributing to this repo
 
 If you would like to discuss use cases or a proposed implementation, reach out on the [Analytics Canonical Matrix public channel](https://matrix.to/#/#charmhub-analytics:ubuntu.com) or [Discourse](https://discourse.charmhub.io/).
 
-To build, develop and test the Python package, see [python/DEVELOPING.md](https://claude.ai/chat/python/DEVELOPING.md).
+To build, develop and test the Python package, see [python/DEVELOPING.md](python/DEVELOPING.md).
 
 ## Before you open a pull request
 
