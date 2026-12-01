@@ -1,10 +1,6 @@
-## Summary
+## Description
 
 <!-- What was wrong or missing, what you changed, and why. -->
-
-## Problem
-
-## Solution
 
 ## Verification (if relevant)
 
