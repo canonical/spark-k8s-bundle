@@ -8,7 +8,6 @@ import json
 import logging
 import os
 import shutil
-import signal
 import socket
 import subprocess
 import time
@@ -23,6 +22,7 @@ import jubilant
 import pytest
 import yaml
 from dotenv import load_dotenv
+from psutil import Process
 from spark8t.utils import PropertyFile
 from tenacity import retry, stop_after_attempt
 
@@ -38,6 +38,8 @@ from tests import IE_TEST_DIR, TERRAFORM_DIR
 from .helpers import (
     local_tmp_folder,
 )
+
+SPARK_VERSION = "3.5.8"
 
 COS_APPS = [
     "loki",
@@ -62,6 +64,11 @@ def pytest_runtest_setup(item):
     ):
         pytest.skip("Skipping deployment because --no-deploy was specified.")
 
+    if "skip_if_not_service_mesh" in item.keywords and not item.config.getoption(
+        "--istio-system-model"
+    ):
+        pytest.skip("Skipping test that is relevant only with the service mesh.")
+
 
 def pytest_addoption(parser):
     """Add CLI options to pytest."""
@@ -80,14 +87,6 @@ def pytest_addoption(parser):
         help="When provided, it deploys COS as well. "
         "If the model already exists, we assume COS had already been "
         "deployed.",
-    )
-    parser.addoption(
-        "--spark-version",
-        nargs="?",
-        const="3.4.4",
-        default="3.4.4",
-        type=str,
-        help="Which Spark version to use for bundle testing.",
     )
     parser.addoption(
         "--storage-backend",
@@ -132,6 +131,17 @@ def pytest_addoption(parser):
         "--unpinned-revisions",
         action="store_true",
         help="Do not use the pinned revisions for the product module",
+    )
+    parser.addoption(
+        "--istio-system-model",
+        required=False,
+        type=str,
+        nargs="?",
+        const="",
+        default="",
+        help="When provided, it deploys the Istio system model as well. "
+        "If the model already exists, we assume the Istio system model had already been "
+        "deployed.",
     )
 
 
@@ -191,9 +201,15 @@ def cos_model(request) -> None | str:
 
 
 @pytest.fixture(scope="module")
-def spark_version(request) -> str:
-    """The backend which is to be used to deploy the bundle."""
-    return request.config.getoption("--spark-version") or "3.4.4"
+def istio_system_model(request) -> None | str:
+    """The name of the model in which COS is either already deployed or is to be deployed."""
+    return request.config.getoption("--istio-system-model")
+
+
+@pytest.fixture(scope="module")
+def spark_version() -> str:
+    """The Spark version for this branch's track."""
+    return SPARK_VERSION
 
 
 @pytest.fixture(scope="module")
@@ -310,7 +326,7 @@ def cos(cos_model: str, request: pytest.FixtureRequest):
     cos.model = cos_model
     try:
         cos.status()
-        yield cos_model
+        yield cast(str, cos.show_model().model_uuid)
     except jubilant.CLIError:
         cos.add_model(cos_model)
         yield cast(str, cos.show_model().model_uuid)
@@ -327,6 +343,41 @@ def cos(cos_model: str, request: pytest.FixtureRequest):
         keep_models = bool(request.config.getoption("--keep-models"))
         if not keep_models and test_passed:
             cos.destroy_model(cos.model, destroy_storage=True, force=True)
+
+
+@pytest.fixture(scope=determine_scope)
+def istio_system(istio_system_model: str, request: pytest.FixtureRequest):
+    """
+    Handle istio-system Juju model lifecycle and yield its uuid.
+    """
+    if not istio_system_model:
+        yield None
+        return
+
+    istio_system = jubilant.Juju()
+    istio_system.wait_timeout = 30 * 60
+    istio_system.model = istio_system_model
+    try:
+        istio_system.status()
+        yield cast(str, istio_system.show_model().model_uuid)
+    except jubilant.CLIError:
+        istio_system.add_model(istio_system_model)
+        yield cast(str, istio_system.show_model().model_uuid)
+    finally:
+        debug_log = istio_system.debug_log(limit=50)
+        status = istio_system.cli("status")
+
+        test_passed = True
+        if request.session.testsfailed:
+            print(debug_log, end="")
+            logger.info(status)
+            test_passed = False
+
+        keep_models = bool(request.config.getoption("--keep-models"))
+        if not keep_models and test_passed:
+            istio_system.destroy_model(
+                istio_system.model, destroy_storage=True, force=True
+            )
 
 
 @pytest.fixture(scope="module")
@@ -421,12 +472,12 @@ def port_forward(kubectl: str):
         except:
             raise
         finally:
-            # Stop port-forward command. If we timeout, we will get
-            # a related exception to signal that we should investigate.
+            p = Process(forwarder.pid)
+            for child_process in p.children(recursive=True):
+                child_process.kill()
 
-            forwarder.send_signal(signal.SIGINT)
-            forwarder.wait(timeout=3)
-            logger.info("Stopped port forwarding")
+            forwarder.kill()
+            logger.info(f"Stopped port forwarding {forwarder.pid}")
 
     return _forwarder
 
@@ -467,6 +518,7 @@ def spark_bundle(
     admin_password,
     private_key,
     tfvars,
+    istio_system,
 ):
     """Deploy the Spark K8s bundle using Terraform."""
     unpinned_revisions = bool(request.config.getoption("--unpinned-revisions"))
@@ -475,7 +527,7 @@ def spark_bundle(
     with (IE_TEST_DIR / "integration" / "resources" / "main.tf").open(
         "r", encoding="utf-8"
     ) as f:
-        entrypoint_content = f.read().replace("<spark_flavor>", short_version)
+        entrypoint_content = f.read()
 
     bundle = TerraformBackend(
         tempdir=tempdir,
@@ -490,6 +542,7 @@ def spark_bundle(
             "kyuubi_config": {
                 "service-account": "kyuubi-test-user",
                 "profile": "testing",
+                "pause-after-unit-refresh": "none",
             },
             "model_uuid": cast(str, juju.show_model().model_uuid),
             "storage_backend": storage_backend,
@@ -540,7 +593,14 @@ def spark_bundle(
             "s3_secret_key": credentials.secret_key,
         }
 
-    vars = base_vars | cos_vars | storage_vars
+    istio_vars = {}
+    if istio_system:
+        istio_vars = {
+            "istio_system_model_uuid": istio_system,
+            "service_mesh_mode": "managed",
+        }
+
+    vars = base_vars | cos_vars | storage_vars | istio_vars
     logger.info(f"Applying vars: {vars.keys()}")
 
     deployed_applications = bundle.apply(vars=vars)

@@ -6,6 +6,18 @@ resource "juju_model" "spark" {
 
   name = var.spark_model_name
   config = {
+    logging          = var.logging_config
+    juju-http-proxy  = var.proxy.http
+    juju-https-proxy = var.proxy.https
+    juju-no-proxy    = var.proxy.no-proxy
+  }
+}
+
+resource "juju_model" "istio_system" {
+  count = (local.managed_istio && var.istio_system_model_uuid == null && var.create_model) ? 1 : 0
+
+  name = var.istio_system_model_name
+  config = {
     logging     = var.logging_config
     http-proxy  = var.proxy.http
     https-proxy = var.proxy.https
@@ -31,7 +43,7 @@ module "ssc" {
 
 module "kyuubi_users" {
   depends_on = [juju_model.spark]
-  source     = "git::https://github.com/canonical/postgresql-k8s-operator//terraform?ref=rev774"
+  source     = "git::https://github.com/canonical/postgresql-k8s-operator//terraform?ref=rev925"
   model_uuid = local.model_uuid
 
   app_name           = "kyuubi-users"
@@ -46,7 +58,7 @@ module "kyuubi_users" {
 
 module "metastore" {
   depends_on = [juju_model.spark]
-  source     = "git::https://github.com/canonical/postgresql-k8s-operator//terraform?ref=rev774"
+  source     = "git::https://github.com/canonical/postgresql-k8s-operator//terraform?ref=rev925"
   model_uuid = local.model_uuid
 
   app_name           = "metastore"
@@ -87,8 +99,10 @@ resource "juju_secret" "azure_storage_secret" {
   count      = var.storage_backend == "azure_storage" ? 1 : 0
   model_uuid = local.model_uuid
   name       = "azure_storage_secret"
-  value      = { secret-key = var.azure_storage_secret_key }
-  info       = "This is the secret key for the Azure storage account"
+  value = {
+    secret-key = var.azure_storage_secret_key
+  }
+  info = "This is the secret key for the Azure storage account"
 }
 
 module "azure_storage" {
@@ -188,6 +202,8 @@ module "spark_core" {
     module.data_integrator,
     module.s3,
     module.ssc,
+    module.istio_ambient,
+    module.traefik_ingress,
   ]
   source     = "../../components/spark-core"
   model_uuid = local.model_uuid
@@ -209,6 +225,20 @@ module "spark_core" {
   object_storage           = merge({ kind = "endpoint" }, length(module.s3) != 0 ? module.s3[0].provides.s3_credentials : module.azure_storage[0].provides.azure_storage_credentials)
   object_storage_interface = length(module.s3) != 0 ? module.s3[0].provides.s3_credentials.endpoint : module.azure_storage[0].provides.azure_storage_credentials.endpoint
 
+  service_mesh = local.service_mesh_enabled ? merge(
+    { kind = "endpoint" },
+    module.istio_ambient[0].provides.istio_beacon_k8s_service_mesh
+  ) : null
+
+  # Ingress comes from istio-ingress-k8s when the mesh is enabled, otherwise from traefik-k8s.
+  ingress = local.service_mesh_enabled ? merge(
+    { kind = "endpoint" },
+    module.istio_ambient[0].provides.istio_ingress_k8s_ingress
+    ) : {
+    kind     = "endpoint"
+    name     = module.traefik_ingress[0].app_name
+    endpoint = module.traefik_ingress[0].provides.ingress
+  }
 }
 
 module "kyuubi" {
@@ -222,7 +252,7 @@ module "kyuubi" {
     module.s3,
     module.ssc,
     module.zookeeper,
-    module.spark_core
+    module.spark_core,
   ]
   source     = "../../components/kyuubi"
   model_uuid = local.model_uuid
@@ -243,7 +273,7 @@ module "kyuubi" {
     )
     revision  = var.kyuubi_revision
     resources = var.kyuubi_image != null ? { kyuubi-image = var.kyuubi_image } : null
-    track     = "3.4"
+    track     = "3.5"
     units     = var.kyuubi_units
   }
 
@@ -251,13 +281,13 @@ module "kyuubi" {
 
   spark_service_account = merge({ kind = "endpoint" }, module.spark_core.provides.integration_hub_service_account)
 
-  data_integrator = merge({ kind = "endpoint" }, module.data_integrator.requires.kyuubi)
-
   certificates = {
     kind     = "endpoint"
     name     = module.ssc.app_name
     endpoint = module.ssc.provides.certificates
   }
+
+  data_integrator = merge({ kind = "endpoint" }, module.data_integrator.requires.kyuubi)
 
   metastore = {
     kind     = "endpoint"
@@ -272,7 +302,13 @@ module "kyuubi" {
   }
 
   zookeeper = merge({ kind = "endpoint" }, module.zookeeper.provides.zookeeper)
+
+  service_mesh = local.service_mesh_enabled ? merge(
+    { kind = "endpoint" },
+    module.istio_ambient[0].provides.istio_beacon_k8s_service_mesh
+  ) : null
 }
+
 
 resource "juju_access_secret" "private_key_secret_access" {
   depends_on = [
@@ -313,15 +349,55 @@ module "observability" {
   metrics_offer    = var.cos_offers.metrics
 
   cos_configuration = { revision = var.cos_configuration_revision }
-  grafana_agent = {
-    revision = var.grafana_agent_revision
-    resource = var.grafana_agent_image != null ? { agent-image = var.grafana_agent_image } : null
+  charms_otelcol = {
+    revision  = var.otelcol_revision,
+    resources = var.otelcol_image != null ? { "opentelemetry-collector-image" = var.otelcol_image } : null
+  }
+  workloads_otelcol = {
+    revision  = var.otelcol_revision,
+    resources = var.otelcol_image != null ? { "opentelemetry-collector-image" = var.otelcol_image } : null
+    config = {
+      processors = yamlencode({
+        "attributes/spark-loki-labels" = {
+          actions = [
+            {
+              action = "upsert"
+              key    = "loki.attribute.labels"
+              value = join(", ", [
+                "container",
+                "job",
+                "filename",
+                "juju_application",
+                "juju_charm",
+                "juju_model",
+                "juju_model_uuid",
+                "juju_unit",
+                "snap_name",
+                "path",
+                "pebble_service",
+                "product",
+                "app",
+                "role",
+                "spark_job_id",
+                "user",
+                "pod",
+              ])
+            }
+          ]
+        }
+      })
+    }
   }
   pushgateway = {
-    revision = var.pushgateway_revision
-    resource = var.pushgateway_image != null ? { pushgateway-image = var.pushgateway_image } : null
+    revision  = var.pushgateway_revision
+    resources = var.pushgateway_image != null ? { pushgateway-image = var.pushgateway_image } : null
   }
   scrape_config = { revision = var.scrape_config_revision }
+
+  service_mesh = local.service_mesh_enabled ? merge(
+    { kind = "endpoint" },
+    module.istio_ambient[0].provides.istio_beacon_k8s_service_mesh
+  ) : null
 
   history_server_dashboard_endpoint = module.spark_core.provides.history_server_dashboard
   history_server_logging_endpoint   = module.spark_core.requires.history_server_logging
@@ -331,4 +407,61 @@ module "observability" {
   kyuubi_dashboard_endpoint         = module.kyuubi.provides.kyuubi_dashboard
   kyuubi_logging_endpoint           = module.kyuubi.requires.kyuubi_logging
   kyuubi_metrics_endpoint           = module.kyuubi.provides.kyuubi_metrics
+}
+
+module "istio_k8s" {
+  source = "git::https://github.com/canonical/istio-k8s-operator//terraform?ref=rev45"
+  count  = local.managed_istio ? 1 : 0
+
+  model_uuid = local.istio_system_model_uuid
+  app_name   = "istio-k8s"
+  channel    = "2/stable"
+  revision   = var.istio_k8s_revision
+  config     = merge(var.istio_k8s_config, { platform = var.istio_k8s_platform })
+}
+
+module "istio_ambient" {
+  depends_on = [juju_model.spark, module.istio_k8s]
+  count      = local.service_mesh_enabled ? 1 : 0
+  source     = "../../components/istio-ambient"
+
+  model_uuid = local.model_uuid
+
+  istio_ingress_k8s = {
+    channel  = "2/stable"
+    revision = var.istio_ingress_k8s_revision
+    config   = var.istio_ingress_k8s_config
+  }
+
+  istio_beacon_k8s = {
+    channel  = "2/stable"
+    revision = var.istio_beacon_k8s_revision
+    config   = var.istio_beacon_k8s_config
+  }
+
+  certificates = {
+    kind     = "endpoint"
+    name     = module.ssc.app_name
+    endpoint = module.ssc.provides.certificates
+  }
+}
+
+module "traefik_ingress" {
+  depends_on = [juju_model.spark]
+  count      = local.service_mesh_enabled ? 0 : 1
+  source     = "../../components/traefik-ingress"
+  model_uuid = local.model_uuid
+
+  app_name    = "traefik-public"
+  channel     = "latest/stable"
+  constraints = "arch=amd64"
+  revision    = var.traefik_revision
+  config      = var.traefik_config
+  units       = 1
+
+  certificates = {
+    kind     = "endpoint"
+    name     = module.ssc.app_name
+    endpoint = module.ssc.provides.certificates
+  }
 }

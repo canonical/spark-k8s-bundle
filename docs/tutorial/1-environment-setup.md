@@ -534,6 +534,9 @@ And finally, integrate `s3-integrator` with `spark-integration-hub-k8s` charm:
 juju integrate s3-integrator spark-integration-hub-k8s
 ```
 
+> [!NOTE]  
+> If the `region` is not configured in the `s3-integrator` charm before integrating it with `spark-integration-hub-k8s` charm, the `spark-integration-hub-k8s` charm uses `us-east-1` as the region to send requests to S3.
+
 <!-- test:await-idle --timeout 600 -->
 
 Wait for both charms to reach `active/idle` status:
@@ -568,7 +571,7 @@ juju status -m spark-integration-hub --format=json | jq -e '.applications."spark
 
 ## (Optional) Create a snapshot
 
-At this stage, you may want to create a [snapshot](https://documentation.ubuntu.com/multipass/en/latest/reference/command-line-interface/snapshot/#snapshot) of the current state, for which you need to stop the Multipass VM. Exit the VM by pressing `CTRL + D` and stop it:
+At this stage, you may want to create a [snapshot](https://canonical.com/multipass/docs/latest/reference/command-line-interface/snapshot) of the current state, for which you need to stop the Multipass VM. Exit the VM by pressing `CTRL + D` and stop it:
 
 ```bash
 multipass stop spark-tutorial

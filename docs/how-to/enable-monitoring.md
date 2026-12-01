@@ -20,7 +20,7 @@ Once COS is correctly deployed, to enable monitoring it is necessary to:
 
 ## Integrating and configuring with COS
 
-The Charmed Apache Spark solution can integrate with the Canonical Observability Stack (COS) natively, providing all the built-in configurations required to monitor your Spark workloads. The solution also includes charms like `grafana-agent-k8s`, `prometheus-pushgateway-k8s`, `prometheus-scrape-config-k8s`, `cos-configuration-k8s` that are necessary to integrate Charmed Spark with COS.
+The Charmed Apache Spark solution can integrate with the Canonical Observability Stack (COS) natively, providing all the built-in configurations required to monitor your Spark workloads. The solution also includes charms like `grafana-agent-k8s`, `opentelemetry-collector-k8s`, `prometheus-pushgateway-k8s`, `prometheus-scrape-config-k8s`, `cos-configuration-k8s` that are necessary to integrate Charmed Spark with COS.
 The actual COS bundle however, is not deployed alongside Charmed Spark, and thus needs to be deployed and integrated separately.
 
 To deploy the Canonical Observability Stack (COS), you must use the [COS Lite Terraform module](https://github.com/canonical/observability-stack/tree/main/terraform/cos-lite) maintained by Canonical's Observability team. This module packages the core monitoring components alongside their required integrations, including charms like `grafana-k8s`, `prometheus-k8s`, `alertmanager-k8s`, `loki-k8s` and many more. For step-by-step instructions on provisioning these resources, please refer to the [how-to deploy](./deploy/spark.md) guide.
@@ -79,6 +79,15 @@ There are two ways to provide the `LOKI_URL` variables:
    juju integrate spark-integration-hub-k8s:logging grafana-agent-k8s:logging-provider
    ```
 
+The driver and executor logs exported to Loki are additionally labelled with the following labels such that it is easier to
+query them in in Loki: `container`, `job`, `filename`, `juju_application`, `juju_charm`, `juju_model`, `juju_model_uuid`, `juju_unit`, `snap_name`, `path`, `pebble_service`, `product`, `app`, `role`, `spark_job_id`, `user` and `pod`.
+
+For instance, the following query can be used in Loki to filter out only the logs from driver pods, using the `role` label:
+
+```sh
+curl https://<loki-address>/loki/api/v1/query_range?query={role="driver"}
+```
+
 ## Configure Apache Spark service account
 
 Charmed Apache Spark service account created by `spark-client` snap and `spark8t` Python library
@@ -136,22 +145,28 @@ After setting up COS following the previous sections, you should have:
 
 - a Juju model running the COS component
 - Juju cross-model offers to integrate with the COS components
-- the `grafana-agent-k8s` charm running and consuming the offers
+- the `grafana-agent-k8s` (or `opentelemetry-collector-k8s`) charm running and consuming the offers
 
 ### Setup
 
-To benefit from the native COS support, integrate the charms with `grafana-agent`. 
-For Spark History Server:
+To benefit from the native COS support, we need to integrate the charms with a telemetry collector agent.
+
+There are two telemetry collector agents that can be used -- Grafana Agent and the OpenTelemetry Collector agent.
+
+#### Grafana Agent
+
+```{note}
+Grafana Agent is not supported for Spark History Server and Charmed Apache Kyuubi charms behind Istio service mesh.
+For meshed setup, use OpenTelemetry Collector instead.
+```
+
+Integrate the Spark History Server and Charmed Apache Kyuubi charms with `grafana-agent` as follows:
 
 ```shell
 juju integrate grafana-agent-k8s spark-history-server-k8s:grafana-dashboard
 juju integrate grafana-agent-k8s spark-history-server-k8s:logging
 juju integrate grafana-agent-k8s spark-history-server-k8s:metrics-endpoint
-```
 
-For Charmed Apache Kyuubi:
-
-```shell
 juju integrate grafana-agent-k8s kyuubi-k8s:grafana-dashboard
 juju integrate grafana-agent-k8s kyuubi-k8s:logging
 juju integrate grafana-agent-k8s kyuubi-k8s:metrics-endpoint
@@ -159,14 +174,28 @@ juju integrate grafana-agent-k8s kyuubi-k8s:metrics-endpoint
 
 Wait for all components to settle down to the `active/idle` state on both models.
 
-Congratulations, the COS now monitors the two charms.
+#### OpenTelemetry Collector
+
+Integrate the Spark History Server and Charmed Apache Kyuubi charms with `opentelemetry-collector-agent` as follows:
+
+```shell
+juju integrate opentelemetry-collector-k8s spark-history-server-k8s:grafana-dashboard
+juju integrate opentelemetry-collector-k8s spark-history-server-k8s:logging
+juju integrate opentelemetry-collector-k8s spark-history-server-k8s:metrics-endpoint
+
+juju integrate opentelemetry-collector-k8s kyuubi-k8s:grafana-dashboard
+juju integrate opentelemetry-collector-k8s kyuubi-k8s:logging
+juju integrate opentelemetry-collector-k8s kyuubi-k8s:metrics-endpoint
+```
+
+Wait for all components to settle down to the `active/idle` state on both models.
 
 ## Customize dashboards and alert rules
 
 The `cos-configuration-k8s` charm included in the bundle can be used to customize the Grafana dashboards and alert rules.
 If needed, we provide a [default dashboard](https://github.com/canonical/spark-k8s-bundle/tree/main/resources/grafana) as part
 of the bundle and dedicated dashboards for the [Spark History Server](https://github.com/canonical/spark-history-server-k8s-operator/tree/3/edge/src/grafana_dashboards)
-and [Charmed Apache Kyuubi](https://github.com/canonical/kyuubi-k8s-operator/tree/3.4/edge/src/grafana_dashboards) charms.
+and [Charmed Apache Kyuubi](https://github.com/canonical/kyuubi-k8s-operator/tree/3.5/edge/src/grafana_dashboards) charms.
 
 The `cos-configuration-k8s` charm syncs the content of a repository with the resources
 provided to Grafana, thus enabling versioning of the resource.
@@ -181,7 +210,7 @@ Save your alert rules and dashboard models in a Git repository (new or existing)
 
 For rule writing examples, see the
 [Prometheus documentation](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/) and
-[Charmed Apache Kyuubi K8s repository](https://github.com/canonical/kyuubi-k8s-operator/blob/3.4/edge/src/prometheus_alert_rules/prometheus.yaml).
+[Charmed Apache Kyuubi K8s repository](https://github.com/canonical/kyuubi-k8s-operator/blob/3.5/edge/src/prometheus_alert_rules/prometheus.yaml).
 
 Make sure to push your changes to the remote repository.
 

@@ -20,7 +20,7 @@ jobs:
     uses: ./.github/workflows/ci-checks.yaml
 
   integration-tests:
-    name: "${{ matrix.tox-env }} (${{ matrix.k8s-distribution }}:${{ matrix.k8s-version }}): spark-${{ matrix.spark-version }} | ${{ matrix.storage-backend }} | ${{ matrix.cos-model }}"
+    name: "${{ matrix.tox-env }} (${{ matrix.k8s-distribution }}:${{ matrix.k8s-version }}): spark | ${{ matrix.storage-backend }} | ${{ matrix.cos-model }}"
     runs-on: ["self-hosted-linux-amd64-jammy-xlarge"]
     timeout-minutes: 120
     strategy:
@@ -32,7 +32,6 @@ jobs:
           - integration-sparkjob
           - integration-kyuubi
           - integration-backup-restore
-        spark-version: ["3.4.4", "3.5.7", "4.0.2"]
         storage-backend: ["s3", "azure_storage"]
         cos-model: ["cos"]
         juju-snap-channel: ["3.6/stable"]
@@ -49,6 +48,7 @@ jobs:
           - k8s-distribution: "k8s"
             k8s-version: "1.28"
         include:
+
           # Test with unpinned revisions
           - tox-env: integration-bundle
             storage-backend: s3
@@ -57,18 +57,30 @@ jobs:
             k8s-version: "1.32"
             unpinned: "--unpinned-revisions"
 
+          # Test Spark Job once with service mesh
+          - tox-env: integration-sparkjob
+            storage-backend: s3
+            juju-snap-channel: "3.6/stable"
+            cos-model: cos
+            istio-model: istio-system
+
+          # Test Kyuubi once with service mesh
+          - tox-env: integration-kyuubi
+            storage-backend: s3
+            juju-snap-channel: "3.6/stable"
+            cos-model: cos
+            istio-model: istio-system
     needs:
       - checks
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Run integration test
         uses: ./.github/actions/run-test
         with:
           k8s-distribution: ${{ matrix.k8s-distribution }}
           k8s-version: ${{ matrix.k8s-version }}
           tox-env: ${{ matrix.tox-env }}
-          spark-version: ${{ matrix.spark-version }}
           storage-backend: ${{ matrix.storage-backend || 's3'}}
           cos-model: ${{ matrix.cos-model }}
           juju-snap-channel: ${{ matrix.juju-snap-channel }}
@@ -85,14 +97,14 @@ jobs:
     if: ${{ success() || failure() }}
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Download artifacts
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           path: results
       - id: setup-python
         name: Setup Python
-        uses: actions/setup-python@v5.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: 3.12
           architecture: x64
@@ -104,7 +116,7 @@ jobs:
         run: python3 .github/scripts/aggregate_results.py results/integration-results-*/test-result.json
 
       - name: Upload summary
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: matrix-summary
           path: matrix-summary.md

@@ -15,6 +15,7 @@ from typing import cast
 
 import httpx
 import jubilant
+from tenacity import retry, stop_after_attempt, wait_fixed
 
 from tests.integration.types import KyuubiCredentials
 
@@ -198,6 +199,27 @@ def get_cos_address(cos_model_name: str) -> str:
     return json.loads(endpoints)["traefik"]["url"]
 
 
+def get_history_server_ingress_url(
+    juju: jubilant.Juju, app: str = "history-server", unit: int = 0
+) -> str:
+    """Return the external ingress URL for the Spark History Server.
+
+    The ingress provider (traefik-k8s or istio-ingress-k8s) publishes the external
+    URL into the `ingress` relation application databag, so this works whether or not
+    the service mesh is enabled.
+    """
+    raw = juju.cli("show-unit", f"{app}/{unit}", "--format", "json")
+    data = json.loads(raw)
+    relations = data[f"{app}/{unit}"].get("relation-info", [])
+    for relation in relations:
+        if relation.get("endpoint") != "ingress":
+            continue
+        ingress = relation.get("application-data", {}).get("ingress")
+        if ingress:
+            return json.loads(ingress)["url"]
+    raise ValueError(f"No ingress URL found for {app}/{unit}")
+
+
 def prometheus_exporter_data(host: str, port: int) -> str | None:
     """Check if a given host has metric service available and it is publishing."""
     url = f"http://{host}:{port}/metrics"
@@ -214,11 +236,10 @@ def published_prometheus_data(
     cos_model_name: str, host: str, field: str
 ) -> dict | None:
     """Check the existence of field among Prometheus published data."""
-    if "http://" in host:
-        host = host.split("//")[1]
-    url = f"http://{host}/{cos_model_name}-prometheus-0/api/v1/query?query={field}"
+    host = host.rstrip("/")
+    url = f"{host}/{cos_model_name}-prometheus-0/api/v1/query"
     try:
-        response = httpx.get(url)
+        response = httpx.get(url, params={"query": field})
     except httpx.RequestError:
         return
 
@@ -260,9 +281,8 @@ def get_grafana_access(cos_model_name: str) -> tuple[str, str]:
 
 def published_prometheus_alerts(cos_model_name: str, host: str) -> dict | None:
     """Retrieve all Prometheus Alert rules that have been published."""
-    if "http://" in host:
-        host = host.split("//")[1]
-    url = f"http://{host}/{cos_model_name}-prometheus-0/api/v1/rules"
+    host = host.rstrip("/")
+    url = f"{host}/{cos_model_name}-prometheus-0/api/v1/rules"
     try:
         response = httpx.get(url)
     except httpx.RequestError:
@@ -280,9 +300,8 @@ def published_loki_logs(
     limit: int = 300,
 ) -> dict:
     """Get the list of dashboards published to Grafana."""
-    if "http://" in host:
-        host = host.split("//")[1]
-    url = f"http://{host}/{cos_model_name}-loki-0/loki/api/v1/query_range"
+    host = host.rstrip("/")
+    url = f"{host}/{cos_model_name}-loki-0/loki/api/v1/query_range"
 
     try:
         response = httpx.get(
@@ -303,6 +322,7 @@ def published_loki_logs(
     return logs
 
 
+@retry(stop=stop_after_attempt(6), wait=wait_fixed(5), reraise=True)
 def assert_logs(loki_address: str) -> None:
     """Check the existence of the logs."""
     log_gl = urllib.parse.quote('{app="spark", pebble_service="sparkd"}')
