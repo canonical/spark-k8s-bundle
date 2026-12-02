@@ -4,26 +4,39 @@
 output "components" {
   description = "List of the deployed applications for this component module."
   value = {
-    grafana_agent     = juju_application.grafana_agent
-    cos_configuration = juju_application.cos_configuration
-    pushgateway       = juju_application.pushgateway
-    scrape_config     = juju_application.scrape_config
+    charms_otel_collector    = juju_application.charms_otel_collector
+    cos_configuration        = juju_application.cos_configuration
+    pushgateway              = juju_application.pushgateway
+    scrape_config            = juju_application.scrape_config
+    workloads_otel_collector = juju_application.workloads_otel_collector
   }
 }
 
 output "provides" {
   description = "Map of all the provided endpoints."
   value = {
-    grafana_agent_metrics_endpoint = {
-      name     = juju_application.grafana_agent.name
+    workloads_otel_collector_metrics_endpoint = {
+      name     = juju_application.workloads_otel_collector.name
       endpoint = "metrics-endpoint"
     }
-    grafana_agent_logging_provider = {
-      name     = juju_application.grafana_agent.name
-      endpoint = "logging-provider"
+    workloads_otel_collector_receive_loki_logs = {
+      name     = juju_application.workloads_otel_collector.name
+      endpoint = "receive-loki-logs"
     }
-    grafana_agent_grafana_dashboards_consumer = {
-      name     = juju_application.grafana_agent.name
+    workloads_otel_collector_grafana_dashboards_consumer = {
+      name     = juju_application.workloads_otel_collector.name
+      endpoint = "grafana-dashboards-consumer"
+    }
+    charms_otel_collector_metrics_endpoint = {
+      name     = juju_application.charms_otel_collector.name
+      endpoint = "metrics-endpoint"
+    }
+    charms_otel_collector_receive_loki_logs = {
+      name     = juju_application.charms_otel_collector.name
+      endpoint = "receive-loki-logs"
+    }
+    charms_otel_collector_grafana_dashboards_consumer = {
+      name     = juju_application.charms_otel_collector.name
       endpoint = "grafana-dashboards-consumer"
     }
   }
@@ -32,17 +45,29 @@ output "provides" {
 output "requires" {
   description = "Map of the required endpoints."
   value = {
-    grafana_agent_grafana_dashboards_provider = {
-      name     = juju_application.grafana_agent.name
+    workloads_otel_collector_grafana_dashboards_provider = {
+      name     = juju_application.workloads_otel_collector.name
       endpoint = "grafana-dashboards-provider"
     }
-    grafana_agent_send_remote_write = {
-      name     = juju_application.grafana_agent.name
+    workloads_otel_collector_send_remote_write = {
+      name     = juju_application.workloads_otel_collector.name
       endpoint = "send-remote-write"
     }
-    grafana_agent_logging_consumer = {
-      name     = juju_application.grafana_agent.name
-      endpoint = "logging-consumer"
+    workloads_otel_collector_send_loki_logs = {
+      name     = juju_application.workloads_otel_collector.name
+      endpoint = "send-loki-logs"
+    }
+    charms_otel_collector_grafana_dashboards_provider = {
+      name     = juju_application.charms_otel_collector.name
+      endpoint = "grafana-dashboards-provider"
+    }
+    charms_otel_collector_send_remote_write = {
+      name     = juju_application.charms_otel_collector.name
+      endpoint = "send-remote-write"
+    }
+    charms_otel_collector_send_loki_logs = {
+      name     = juju_application.charms_otel_collector.name
+      endpoint = "send-loki-logs"
     }
   }
 }
