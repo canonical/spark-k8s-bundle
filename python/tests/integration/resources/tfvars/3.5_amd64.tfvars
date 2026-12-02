@@ -1,6 +1,6 @@
-history_server_revision  = 146 # 3/edge               TODO: use stable
-integration_hub_revision = 164 # 3/edge               TODO: use stable
-kyuubi_revision          = 254 # 3.5/edge             TODO: use stable
+history_server_revision  = 165 # 3/edge               TODO: use stable
+integration_hub_revision = 185 # 3/edge               TODO: use stable
+kyuubi_revision          = 258 # 3.5/edge             TODO: use stable
 kyuubi_users_revision    = 925 # 14/stable
 metastore_revision       = 925 # 14/stable
 zookeeper_revision       = 78  # 3/stable
@@ -9,12 +9,12 @@ s3_revision              = 544 # 2/stable
 ssc_revision             = 586 # 1/stable, 24.04
 azure_storage_revision   = 282 # 1/stable
 
-history_server_image = "ghcr.io/canonical/charmed-spark@sha256:b8ffcf05fa16cd06f7c962a94a0c9998d23ad3f658ed2be8a24f1e4c042f2d7a"
-# rev31, spark-version: 3.5.8, release date 24/06/2026
-integration_hub_image = "ghcr.io/canonical/spark-integration-hub@sha256:0a13097c10bcb245801b3c0040b8a83123274a3351e7ae25f983dfefab233973"
-# rev13, release date 19/03/2026
-kyuubi_image = "ghcr.io/canonical/charmed-spark-kyuubi@sha256:421a56a1f1634282b27157161d9d0b4263854f61e8b4f1552cc9b40b58895d27"
-# rev26, spark-version: 3.5.8, kyuubi-version: 1.10.3, release date 24/06/2026
+history_server_image = "ghcr.io/canonical/charmed-spark@sha256:60cf63a8ac9e45c7afd9babe217f3f49ba06907584ebca99e796d53ee12743e5"
+# rev36, spark-version: 3.5.9, release date 23/11/2026
+integration_hub_image = "ghcr.io/canonical/spark-integration-hub@sha256:606a65212791c656d20ee37e5142cbe69a934036c3c0e5efd786ba7a77ab579e"
+# rev24, release date 23/11/2026
+kyuubi_image = "ghcr.io/canonical/charmed-spark-kyuubi@sha256:14df86be4d23a3da2ef9a09d420ab9ce11c23370d7e04084d2b9018d21203891"
+# rev38, spark-version: 3.5.9, kyuubi-version: 1.10.3, release date 23/11/2026
 
 kyuubi_users_image = 201 # 14/stable, rev925
 metastore_image    = 201 # 14/stable, rev925
