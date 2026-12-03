@@ -31,6 +31,9 @@ jobs:
   generate-revisions:
     name: Generate revisions
     runs-on: ubuntu-22.04
+    environment:
+      name: edge
+      deployment: true
     timeout-minutes: 10
     outputs:
       tfvars-artifact-name: ${{ steps.artifact-name.outputs.value }}
