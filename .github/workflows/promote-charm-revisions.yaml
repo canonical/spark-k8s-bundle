@@ -23,6 +23,9 @@ jobs:
   promotion:
     name: Promotion
     runs-on: ubuntu-22.04
+    environment:
+      name: edge
+      deployment: true
     steps:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -45,7 +48,7 @@ jobs:
         name: Run promotion
         shell: bash
         env:
-          CHARMCRAFT_AUTH: ${{ secrets.CHARMHUB_TOKEN }}
+          CHARMCRAFT_AUTH: ${{ secrets.CHARMHUB_TOKEN_EDGE }}
         run: |
           pip install pyyaml
           sudo snap install charmcraft --classic
