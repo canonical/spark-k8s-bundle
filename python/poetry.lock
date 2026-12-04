@@ -897,25 +897,6 @@ typing-extensions = {version = ">=4.6.0", markers = "python_version < \"3.13\""}
 test = ["pytest (>=6)"]
 
 [[package]]
-name = "faicons"
-version = "0.2.2"
-description = "An interface to Font-Awesome for use in Shiny."
-optional = false
-python-versions = ">=3.8"
-groups = ["benchmark"]
-files = [
-    {file = "faicons-0.2.2-py3-none-any.whl", hash = "sha256:d45d7c2635b53582a3375c67d7e975a28a91d2c16ef5f6b5033b5cdd507224b6"},
-    {file = "faicons-0.2.2.tar.gz", hash = "sha256:6b7d7b19180179b6b83783f91bf6c9311c0f00ae0f97d41be1d24d9942361659"},
-]
-
-[package.dependencies]
-htmltools = ">=0.1.4.9002"
-
-[package.extras]
-dev = ["black (>=23.1.0)", "flake8 (==3.9.2) ; python_version <= \"3.7\"", "flake8 (>=6.0.0) ; python_version > \"3.7\"", "wheel"]
-test = ["pytest (>=6.2.4)"]
-
-[[package]]
 name = "filelock"
 version = "4.0.0"
 description = "A platform independent file lock."
@@ -929,20 +910,18 @@ files = [
 
 [[package]]
 name = "great-tables"
-version = "0.22.0"
+version = "1.2.0"
 description = "Easily generate information-rich, publication-quality tables from Python."
 optional = false
 python-versions = ">=3.10"
 groups = ["benchmark"]
 files = [
-    {file = "great_tables-0.22.0-py3-none-any.whl", hash = "sha256:7a7f81c2d1eb66d88166e864ac820966c23f04e4ecb41eeca8f9df1e1b21764d"},
-    {file = "great_tables-0.22.0.tar.gz", hash = "sha256:ccf031d90cab599328232bc32afadef215da1457dbc025d0972048cc2050fd57"},
+    {file = "great_tables-1.2.0-py3-none-any.whl", hash = "sha256:830f99440f77d19514355927b8289658e8eedf2beee045ac4c9463a1b42132cf"},
+    {file = "great_tables-1.2.0.tar.gz", hash = "sha256:bdaf1457168445702cf6dab5447090b2762ac38da41bc44df0fa2254f5448769"},
 ]
 
 [package.dependencies]
 Babel = ">=2.13.1"
-faicons = ">=0.2.2"
-htmltools = ">=0.4.1"
 importlib-metadata = "*"
 importlib-resources = "*"
 multimark = ">=0.1.3"
@@ -950,10 +929,16 @@ nokap = ">=0.1.0"
 typing_extensions = ">=3.10.0.0"
 
 [package.extras]
-all = ["great_tables[dev]", "great_tables[extra]"]
-dev = ["great_tables[dev-no-pandas]", "numpy (>=1.22.4)", "pandas", "plotnine"]
-dev-no-pandas = ["gt-extras (>=0.0.7)", "jupyter", "polars", "pre-commit (==2.15.0)", "pyarrow", "pyright (>=1.1.244)", "pytest (>=3)", "pytest-cov", "ruff (==0.8.0)", "shiny", "svg.py", "syrupy"]
+all = ["great_tables[dev]", "great_tables[extra]", "great_tables[gridwell]", "great_tables[marimo]", "great_tables[panel]", "great_tables[solara]", "great_tables[streamlit]", "great_tables[widget]"]
+dev = ["django", "flask", "great_tables[dev-no-pandas]", "ibis-framework[duckdb]", "marimo (>=0.19.8)", "numpy (>=1.22.4)", "pandas", "panel (>=1.6.2)", "plotnine", "python-fasthtml", "solara (>=1.40)", "streamlit"]
+dev-no-pandas = ["anywidget", "duckdb", "gt-extras (>=0.0.7)", "hypothesis", "jsonschema", "jupyter", "narwhals", "polars", "pre-commit (>=3.2.0)", "pyarrow", "pyright (>=1.1.244)", "pytest (>=3)", "pytest-cov", "ruff (==0.17.4)", "shiny", "svg.py", "syrupy"]
 extra = ["Pillow (>=10.2.0)", "css-inline (>=0.20.2,<0.21)", "selenium (>=4.18.1)"]
+gridwell = ["gridwell (>=0.1.0)"]
+marimo = ["anywidget (>=0.9)", "marimo (>=0.19.8)", "narwhals"]
+panel = ["narwhals", "panel (>=1.6.2)"]
+solara = ["anywidget (>=0.9)", "narwhals", "solara (>=1.40)"]
+streamlit = ["narwhals", "streamlit (>=1.56)"]
+widget = ["anywidget (>=0.9)", "narwhals"]
 
 [[package]]
 name = "h11"
@@ -994,22 +979,6 @@ files = [
     {file = "hpack-4.2.0-py3-none-any.whl", hash = "sha256:858ac0b02280fa582b5080d68db0899c62a80375e0e5413a74970c5e518b6986"},
     {file = "hpack-4.2.0.tar.gz", hash = "sha256:0895cfa3b5531fc65fe439c05eb65144f123bf7a394fcaa56aa423548d8e45c0"},
 ]
-
-[[package]]
-name = "htmltools"
-version = "0.7.0"
-description = "Tools for HTML generation and output."
-optional = false
-python-versions = ">=3.10"
-groups = ["benchmark"]
-files = [
-    {file = "htmltools-0.7.0-py3-none-any.whl", hash = "sha256:92e5d06aeadb56e0ff63b236971bc58bb9cf6058c7235e3af57868e7bf113e1b"},
-    {file = "htmltools-0.7.0.tar.gz", hash = "sha256:b95f922b7038f1b935ce24691ae74cb1ab9526d9c9cf1c2e2f329c38ef227a10"},
-]
-
-[package.dependencies]
-packaging = ">=20.9"
-typing-extensions = ">=4.12.0"
 
 [[package]]
 name = "httpcore"
@@ -2011,7 +1980,7 @@ version = "26.3"
 description = "Core utilities for Python packages"
 optional = false
 python-versions = ">=3.9"
-groups = ["main", "benchmark", "integration", "lint", "unit"]
+groups = ["main", "integration", "lint", "unit"]
 files = [
     {file = "packaging-26.3-py3-none-any.whl", hash = "sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"},
     {file = "packaging-26.3.tar.gz", hash = "sha256:94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79"},
@@ -2316,7 +2285,7 @@ files = [
     {file = "pycparser-3.0-py3-none-any.whl", hash = "sha256:b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"},
     {file = "pycparser-3.0.tar.gz", hash = "sha256:600f49d217304a5902ac3c37e1281c9fe94e4d0489de643a9504c5cdfdfc6b29"},
 ]
-markers = {main = "platform_python_implementation != \"PyPy\" and implementation_name != \"PyPy\"", benchmark = "implementation_name != \"PyPy\""}
+markers = {main = "implementation_name != \"PyPy\" and platform_python_implementation != \"PyPy\"", benchmark = "implementation_name != \"PyPy\""}
 
 [[package]]
 name = "pygments"
@@ -3811,4 +3780,4 @@ type = ["pytest-mypy (>=1.0.1) ; platform_python_implementation != \"PyPy\""]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<4.0"
-content-hash = "3853f773bded0bf4f0484b7816ba60b2b67c451a99717ad1e74199489562a330"
+content-hash = "dd916ef6615eba9b679e82dcec8bb0db98d8a3332234e4374907462481a96595"
