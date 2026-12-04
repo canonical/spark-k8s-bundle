@@ -23,7 +23,7 @@ backends:
         systemctl restart ssh
       "
 
-      ip=$(multipass info --format csv "$instance_name" | tail -1 | cut -d, -f3)
+      multipass info --format json "$instance_name" | jq -er --arg name "$instance_name" '.info[$name].ipv4[0]'
       ADDRESS "$ip"
 
     discard: |
