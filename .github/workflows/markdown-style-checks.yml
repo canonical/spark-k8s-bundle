@@ -9,6 +9,7 @@ on:
   pull_request:
     branches:
     - '*'
+    - 'track/3.5'
     paths:
     - 'docs/**'   # Only run on changes to the docs directory
 

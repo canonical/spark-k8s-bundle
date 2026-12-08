@@ -18,7 +18,9 @@ build:
     # This is a special exit code on Read the Docs that will cancel the build immediately.
     # https://docs.readthedocs.io/en/stable/build-customization.html#cancel-build-based-on-a-condition
     - |
-      if [ "$READTHEDOCS_VERSION_TYPE" = "external" ] && git diff --quiet origin/main -- 'docs/' '.readthedocs.yaml';
+      if [ "$READTHEDOCS_VERSION_TYPE" = "external" ]; then git fetch origin +refs/heads/track/3.5:refs/remotes/origin/track/3.5; fi
+    - |
+      if [ "$READTHEDOCS_VERSION_TYPE" = "external" ] && git diff --quiet origin/track/3.5 -- 'docs/' '.readthedocs.yaml';
       then
         exit 183;
       fi
@@ -30,8 +32,8 @@ sphinx:
   fail_on_warning: false
 
 # If using Sphinx, optionally build your docs in additional formats such as PDF
-# formats:
-# - pdf
+formats:
+- pdf
 
 # Optionally declare the Python requirements required to build your docs
 python:
