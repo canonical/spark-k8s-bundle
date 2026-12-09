@@ -7,8 +7,6 @@ on:
     paths:
     - 'docs/**'   # Only run on changes to the docs directory
   pull_request:
-    branches:
-    - '*'
     paths:
     - 'docs/**'   # Only run on changes to the docs directory
 
