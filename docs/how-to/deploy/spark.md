@@ -30,7 +30,7 @@ For other backends or K8s distributions other than MinIO on MicroK8s and S3 on E
 
 ## Preparation
 
-The Charmed Apache Spark bundle is deployed using Terraform, and therefore make sure you have a working Terraform 1.8+ installed in your machine.
+The Charmed Apache Spark bundle is deployed using Terraform, and therefore make sure you have a working Terraform 1.9+ installed in your machine.
 You can install [Terraform](https://snapcraft.io/terraform) or [OpenTofu](https://snapcraft.io/terraform) via a snap. Run the following command
 to install Terraform using snap:
 

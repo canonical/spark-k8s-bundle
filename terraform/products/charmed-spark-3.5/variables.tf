@@ -18,6 +18,13 @@ variable "azure_storage_config" {
     storage-account = optional(string)
   })
   default = {}
+  validation {
+    condition = var.storage_backend != "azure_storage" || (
+      try(trimspace(var.azure_storage_config.container) != "", false) &&
+      try(trimspace(var.azure_storage_config["storage-account"]) != "", false)
+    )
+    error_message = "When storage_backend is 'azure_storage', azure_storage_config must set both 'container' and 'storage-account' to non-empty values."
+  }
 }
 
 variable "azure_storage_revision" {
@@ -32,6 +39,12 @@ variable "azure_storage_secret_key" {
   type        = string
   sensitive   = true
   default     = null
+  validation {
+    condition = var.storage_backend != "azure_storage" || (
+      try(trimspace(var.azure_storage_secret_key) != "", false)
+    )
+    error_message = "When storage_backend is 'azure_storage', azure_storage_secret_key must be set to a non-empty value."
+  }
 }
 
 variable "s3_access_key" {
