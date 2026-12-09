@@ -40,10 +40,10 @@ easy-to-use application integration, and monitoring.
 
 ## How the documentation is organized
 
-[Tutorial](tutorial-introduction): For new users needing to learn how to use Charmed Apache Kafka <br>
+[Tutorial](tutorial-introduction): For new users needing to learn how to use Charmed Apache Spark <br>
 [How-to guides](how-to-index): For users needing step-by-step instructions to achieve a practical goal <br>
 [Reference](reference-index): For precise, theoretical, factual information to be used while working with the charm <br>
-[Explanation](explanation-index): For deeper understanding of key Charmed Apache Kafka concepts <br>
+[Explanation](explanation-index): For deeper understanding of key Charmed Apache Spark concepts <br>
 
 ## Project and community
 
@@ -51,7 +51,7 @@ Charmed Apache Spark is a distribution of Apache Spark. It’s an open-source pr
 
 - [Read our Code of Conduct](https://ubuntu.com/community/code-of-conduct)  
 - [Join the Discourse forum](https://discourse.charmhub.io/tag/spark)  
-- [Contribute](https://github.com/canonical/spark-k8s-bundle) and report [issues](https://github.com/canonical/spark-k8s-bundle/issues/new)  
+- [Contribute](contributing) and report [issues](https://github.com/canonical/spark-k8s-bundle/issues/new)  
 - Explore [Canonical Data Fabric solutions](https://canonical.com/data)  
 - [Contact us](https://discourse.charmhub.io/t/13107) for all further questions  
 
@@ -72,4 +72,11 @@ Tutorial <tutorial/index>
 How To <how-to/index>
 Reference <reference/index>
 Explanation <explanation/index>
+```
+
+```{toctree}
+:titlesonly:
+:hidden:
+
+Contribute <contribute>
 ```
