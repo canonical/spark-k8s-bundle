@@ -51,7 +51,7 @@ Charmed Apache Spark is a distribution of Apache Spark. It’s an open-source pr
 
 - [Read our Code of Conduct](https://ubuntu.com/community/code-of-conduct)  
 - [Join the Discourse forum](https://discourse.charmhub.io/tag/spark)  
-- [Contribute](https://github.com/canonical/spark-k8s-bundle) and report [issues](https://github.com/canonical/spark-k8s-bundle/issues/new)  
+- [Contribute](contributing) and report [issues](https://github.com/canonical/spark-k8s-bundle/issues/new)  
 - Explore [Canonical Data Fabric solutions](https://canonical.com/data)  
 - [Contact us](https://discourse.charmhub.io/t/13107) for all further questions  
 
@@ -72,4 +72,11 @@ Tutorial <tutorial/index>
 How To <how-to/index>
 Reference <reference/index>
 Explanation <explanation/index>
+```
+
+```{toctree}
+:titlesonly:
+:hidden:
+
+Contribute <contribute>
 ```
