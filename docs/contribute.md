@@ -57,7 +57,7 @@ We recommend using [Poetry](https://python-poetry.org/) for building and develop
 
 ### Set up a development environment
 
-When developing, use a virtual environment to confine the installation of this package and its dependencies. See [venv](https://docs.python.org/3/library/venv.html), [pyenv](https://github.com/pyenv/pyenv), or [conda](https://docs.conda.io/en/latest/) for tools that help you create and manage virtual environments. Poetry integrates with virtual environments—see the [Poetry documentation](https://python-poetry.org/docs/managing-environments/).
+When developing, use a virtual environment to confine the installation of this package and its dependencies. See [`venv`](https://docs.python.org/3/library/venv.html), [`pyenv`](https://github.com/pyenv/pyenv), or [`conda`](https://docs.conda.io/en/latest/) for tools that help you create and manage virtual environments. Poetry integrates with virtual environments—see the [Poetry documentation](https://python-poetry.org/docs/managing-environments/).
 
 The project uses [tox](https://tox.wiki/en/latest/) for running CI/CD pipelines. Create a development environment with `tox`:
 
