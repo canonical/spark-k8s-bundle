@@ -7,7 +7,7 @@ on:
         required: false
         default: "1.32"
       juju_version:
-        description: "Charmed Spark version to be tested"
+        description: "Juju version to be used"
         required: false
         default: "3.6"
 
@@ -44,6 +44,7 @@ jobs:
           # Install general tools via snaps
           sudo snap install juju --classic --channel=${{ env.JUJU_VERSION }}/stable
           sudo snap install charmcraft --classic
+          sudo snap install yq
           sudo snap install terraform  --channel latest/stable --classic
 
           # Check versions
@@ -94,6 +95,12 @@ jobs:
           export TF_VAR_AZURE_STORAGE_ACCOUNT=${_NAME//[_-]/}
           terraform apply -auto-approve
 
+          AZURE_STORAGE_ACCOUNT=$(terraform output -raw azure_storage_account)
+          AZURE_STORAGE_KEY=$(terraform output -raw azure_storage_key)
+          echo "::add-mask::${AZURE_STORAGE_KEY}"
+          echo "AZURE_STORAGE_ACCOUNT=${AZURE_STORAGE_ACCOUNT}" >> "$GITHUB_ENV"
+          echo "AZURE_STORAGE_KEY=${AZURE_STORAGE_KEY}" >> "$GITHUB_ENV"
+
           juju wait-for model cos --query='forEach(units, unit => unit.agent-status=="idle" && unit.workload-status=="active")' --timeout 30m0s
           juju wait-for model spark --query='forEach(units, unit => unit.agent-status=="idle" && unit.workload-status=="active")' --timeout 30m0s
 
@@ -106,7 +113,7 @@ jobs:
       - name: Run Kyuubi UATs
         working-directory: ./python
         run: |
-          tox -e integration-kyuubi -- --no-deploy --keep-models --model spark --cos-model cos
+          tox -e integration-kyuubi -- --no-deploy --keep-models --model spark --cos-model cos --storage-backend azure_storage
 
       - name: Get juju debug logs
         run: juju debug-log --replay --no-tail
