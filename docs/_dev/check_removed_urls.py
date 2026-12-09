@@ -1,4 +1,6 @@
 #! /usr/bin/env python
+# Copyright 2026 Canonical Ltd.
+# See LICENSE file for licensing details.
 
 """Check for removed URLs and verify if redirects exist."""
 
@@ -9,6 +11,7 @@ from pathlib import Path
 
 
 def read_urls(path):
+    """Read the nonempty URLs from a generated URL list."""
     return {
         line.strip()
         for line in path.read_text(encoding="utf-8").splitlines()
@@ -17,6 +20,7 @@ def read_urls(path):
 
 
 def read_redirect_sources(path):
+    """Read the source paths from a redirect configuration, if present."""
     sources = set()
 
     if not path.exists():
@@ -43,6 +47,7 @@ def read_redirect_sources(path):
 
 
 def source_candidates_for_url(url):
+    """Return possible redirect sources for a generated URL."""
     clean_path = url.strip()
     clean_path = clean_path.removeprefix("./")
     clean_path = clean_path.removeprefix("/")
@@ -63,6 +68,7 @@ def source_candidates_for_url(url):
 
 
 def main():
+    """Fail if any removed URL lacks a corresponding redirect."""
     base_urls = Path("base/docs/urls.txt")
     compare_urls = Path("compare/docs/urls.txt")
     redirects = Path("compare/docs/redirects.txt")

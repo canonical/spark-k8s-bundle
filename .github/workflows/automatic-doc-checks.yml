@@ -22,18 +22,8 @@ concurrency:
 
 jobs:
   checks:
-    name: ${{ matrix.check.name }}
+    name: Documentation checks
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        check:
-          - name: Spelling check
-            target: spelling
-          - name: Link check
-            target: linkcheck
-          - name: Inclusive language check
-            target: woke
     defaults:
       run:
         working-directory: ${{ env.DOCS_DIR }}
@@ -44,11 +34,20 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Python
+        id: setup-python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: "pip"
           cache-dependency-path: ${{ env.DOCS_DIR }}/requirements.txt
 
-      - name: Run check
-        run: make ${{ matrix.check.target }}
+      - name: Spelling check
+        run: make spelling
+
+      - name: Inclusive language check
+        if: ${{ !cancelled() && steps.setup-python.outcome == 'success' }}
+        run: make woke
+
+      - name: Link check
+        if: ${{ !cancelled() && steps.setup-python.outcome == 'success' }}
+        run: make linkcheck
