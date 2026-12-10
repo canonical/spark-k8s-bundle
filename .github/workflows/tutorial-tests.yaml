@@ -5,8 +5,7 @@ name: End-to-end Tutorial Tests
 
 on:
   push:
-    branches:
-      - track/4.0
+    branches: [track/4.0]
   pull_request:
     paths:
       - "docs/**" # Run on changes to the docs directory

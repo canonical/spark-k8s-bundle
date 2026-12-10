@@ -310,6 +310,7 @@ module "kyuubi" {
   ) : null
 }
 
+
 resource "juju_access_secret" "private_key_secret_access" {
   depends_on = [
     juju_model.spark,
