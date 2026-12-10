@@ -1,20 +1,38 @@
 # Copyright 2026 Canonical Ltd.
 # See LICENSE file for licensing details.
 
-resource "juju_application" "grafana_agent" {
-  name       = var.grafana_agent.app_name
+resource "juju_application" "workloads_otel_collector" {
+  name       = var.workloads_otelcol.app_name
   model_uuid = var.model_uuid
 
   charm {
-    name     = "grafana-agent-k8s"
-    channel  = var.grafana_agent.channel
-    revision = var.grafana_agent.revision
+    name     = "opentelemetry-collector-k8s"
+    channel  = var.workloads_otelcol.channel
+    revision = var.workloads_otelcol.revision
   }
 
-  constraints = var.grafana_agent.constraints
-  resources   = var.grafana_agent.resources
+  config      = var.workloads_otelcol.config
+  constraints = var.workloads_otelcol.constraints
+  resources   = var.workloads_otelcol.resources
   trust       = true
-  units       = var.grafana_agent.units
+  units       = var.workloads_otelcol.units
+}
+
+resource "juju_application" "charms_otel_collector" {
+  name       = var.charms_otelcol.app_name
+  model_uuid = var.model_uuid
+
+  charm {
+    name     = "opentelemetry-collector-k8s"
+    channel  = var.charms_otelcol.channel
+    revision = var.charms_otelcol.revision
+  }
+
+  config      = var.charms_otelcol.config
+  constraints = var.charms_otelcol.constraints
+  resources   = var.charms_otelcol.resources
+  trust       = true
+  units       = var.charms_otelcol.units
 }
 
 resource "juju_application" "cos_configuration" {
