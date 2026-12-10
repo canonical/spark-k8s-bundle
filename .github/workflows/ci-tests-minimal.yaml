@@ -35,8 +35,6 @@ jobs:
         k8s-version:
           - "1.32"
         unpinned: [""]
-        exclude:
-          - k8s-distribution: "microk8s"
         include:
           # Test integration-basic
           - tox-env: integration-basic

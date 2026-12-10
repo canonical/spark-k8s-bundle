@@ -10,7 +10,6 @@ kill-timeout: 1h
 -->
 
 (tutorial-1-environment-setup)=
-
 # 1. Environment setup
 
 Charmed Apache Spark solution is based on the `spark-client` snap that can run Spark jobs on a Kubernetes cluster.
@@ -26,11 +25,11 @@ In this step of the tutorial, we will prepare a lightweight K8s environment, `sp
 
 Before we start, make sure your machine meets the following minimal requirements:
 
-- Ubuntu 22.04 (jammy) or later (the tutorial has been prepared and tested to work on 24.04)
-- 10 GB of RAM
-- 5 CPU cores
-- At least 50 GB of available storage
-- Access to the internet for downloading the required snaps and charms
+* Ubuntu 22.04 (jammy) or later (the tutorial has been prepared and tested to work on 24.04)
+* 10 GB of RAM
+* 5 CPU cores
+* At least 50 GB of available storage
+* Access to the internet for downloading the required snaps and charms
 
 ## Virtual machine
 
@@ -134,7 +133,7 @@ addons:
 ...
 ```
 
-Let's generate a Kubernetes configuration file using MicroK8s and write it to `~/.kube/config`.
+Let's generate a Kubernetes configuration file using MicroK8s and write it to `~/.kube/config`. 
 This is where `kubectl` looks for the `kubeconfig` file by default.
 
 ```shell
@@ -260,7 +259,7 @@ Using Python version 3.10.12 (main, Jan 26 2026 14:55:28)
 Spark context Web UI available at http://10.189.154.233:4040
 Spark context available as 'sc' (master = k8s://https://10.189.154.233:16443, app id = spark-cf06b03549f54011a0ab612df8be335e).
 SparkSession available as 'spark'.
->>>
+>>> 
 ```
 
 Press `CTRL + D` to exit PySpark shell.
@@ -272,7 +271,7 @@ Next, we'll continue to set up additional software needed for Spark History Serv
 ## Juju
 
 [Juju](https://juju.is/) is an Operator Lifecycle Manager (OLM) for clouds, bare metal, LXD or Kubernetes.
-We'll use `juju` to deploy and manage the Spark History Server and a number of other applications later to be integrated with Apache Spark.
+We'll use `juju` to deploy and manage the Spark History Server and a number of other applications later to be integrated with Apache Spark. 
 
 To install and configure a `juju` client using a snap:
 
@@ -281,7 +280,7 @@ sudo snap install juju
 mkdir -p ~/.local/share
 ```
 
-Juju can automatically detects all available clouds on our local machine (VM) without the need of additional setup or configuration.
+Juju can automatically detects all available clouds on our local machine (VM) without the need of additional setup or configuration. 
 You can verify this by running `juju clouds` command that should produce an output similar to the following:
 
 ```text
@@ -312,7 +311,7 @@ The output of the command should be similar to:
 Use --refresh option with this command to see the latest information.
 
 Controller       Model  User   Access     Cloud/Region        Models  Nodes  HA  Version
-spark-tutorial*  -      admin  superuser  microk8s/localhost       1      1   -  3.6.21
+spark-tutorial*  -      admin  superuser  microk8s/localhost       1      1   -  3.6.21  
 ```
 
 The Juju setup is complete.
@@ -426,7 +425,7 @@ Now check the list of configurations bound for the service account:
 
 ```shell
 spark-client.service-account-registry get-config \
-  --username spark --namespace spark
+  --username spark --namespace spark 
 ```
 
 You should see the following list of configurations in the output:
@@ -584,7 +583,7 @@ juju status -m spark-integration-hub --format=json | jq -e '.applications."spark
 
 ## (Optional) Create a snapshot
 
-At this stage, you may want to create a [snapshot](https://canonical.com/multipass/docs/latest/reference/command-line-interface/snapshot/) of the current state, for which you need to stop the Multipass VM. Exit the VM by pressing `CTRL + D` and stop it:
+At this stage, you may want to create a [snapshot](https://canonical.com/multipass/docs/latest/reference/command-line-interface/snapshot) of the current state, for which you need to stop the Multipass VM. Exit the VM by pressing `CTRL + D` and stop it:
 
 ```bash
 multipass stop spark-tutorial

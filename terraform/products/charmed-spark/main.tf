@@ -99,8 +99,10 @@ resource "juju_secret" "azure_storage_secret" {
   count      = var.storage_backend == "azure_storage" ? 1 : 0
   model_uuid = local.model_uuid
   name       = "azure_storage_secret"
-  value      = { secret-key = var.azure_storage_secret_key }
-  info       = "This is the secret key for the Azure storage account"
+  value = {
+    secret-key = var.azure_storage_secret_key
+  }
+  info = "This is the secret key for the Azure storage account"
 }
 
 module "azure_storage" {
@@ -250,7 +252,7 @@ module "kyuubi" {
     module.s3,
     module.ssc,
     module.zookeeper,
-    module.spark_core
+    module.spark_core,
   ]
   source     = "../../components/kyuubi"
   model_uuid = local.model_uuid
@@ -279,13 +281,13 @@ module "kyuubi" {
 
   spark_service_account = merge({ kind = "endpoint" }, module.spark_core.provides.integration_hub_service_account)
 
-  data_integrator = merge({ kind = "endpoint" }, module.data_integrator.requires.kyuubi)
-
   certificates = {
     kind     = "endpoint"
     name     = module.ssc.app_name
     endpoint = module.ssc.provides.certificates
   }
+
+  data_integrator = merge({ kind = "endpoint" }, module.data_integrator.requires.kyuubi)
 
   metastore = {
     kind     = "endpoint"
@@ -306,6 +308,7 @@ module "kyuubi" {
     module.istio_ambient[0].provides.istio_beacon_k8s_service_mesh
   ) : null
 }
+
 
 resource "juju_access_secret" "private_key_secret_access" {
   depends_on = [
