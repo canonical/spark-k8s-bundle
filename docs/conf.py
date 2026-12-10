@@ -52,7 +52,8 @@ html_theme = "ulwazi"
 
 # Dictionary of values to pass into every page's template.
 html_context = {
-    "product_page": "canonical.com/data/spark",
+    "project": f"{project} documentation",
+    "product_page": f"canonical.com/data/spark/docs/{TRACK}/",
     "repo_branch": f"track/{TRACK}",
     "repo_folder": "/docs/",
     "display_contributors": False,
