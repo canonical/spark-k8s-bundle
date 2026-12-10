@@ -1,0 +1,29 @@
+# Copyright 2026 Canonical Ltd.
+# See LICENSE file for licensing details.
+
+name: Create backport labels
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+    branches:
+      - 'track/3.5'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  populate-labels:
+    name: Populate backport labels
+    if: github.event.pull_request.user.login != 'ckfbot'
+    uses: canonical/charmed-kubeflow-workflows/.github/workflows/populate-labels.yaml@7b5982d9c28806f2ebd96ebfb3bf84e5c104ce07
+    with:
+      track_file_path: .github/automatic_backport_tracks.yaml
+      label_prefix: 'backport '
+      source-branch: ${{ github.event.repository.default_branch }}
+    secrets:
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
