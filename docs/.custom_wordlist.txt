@@ -60,6 +60,7 @@ postgres
 postgresql
 PR
 PVCs
+Pydantic
 Pygments
 pymarkdown
 QEMU
