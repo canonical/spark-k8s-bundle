@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    description: "Release notes for Charmed Apache Spark revision 8 featuring LDAP authentication support and experimental support for ambient mesh"
+---
+(reference-releases-revision-8)=
 # Charmed Apache Spark (revision 8\)
 
 December 17th, 2026
