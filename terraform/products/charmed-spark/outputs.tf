@@ -7,6 +7,7 @@ output "offers" {
   value = merge(
     module.spark_core.offers,
     module.kyuubi.offers,
+    { metastore = juju_offer.metastore }
   )
 }
 
