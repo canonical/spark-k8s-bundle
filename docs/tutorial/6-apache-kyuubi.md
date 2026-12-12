@@ -28,7 +28,7 @@ To create our simple, minimal datalake, we need an object storage.
 
 ### Object storage
 
-We will use the MinIO instance installed in the environment setup stage of this tutorial.
+We will use the same MicroCeph setup installed in the environment setup stage of this tutorial.
 Let's set up a new directory for Kyuubi's event logs inside the existing `spark-tutorial` bucket:
 
 ```shell
@@ -90,7 +90,7 @@ juju deploy data-integrator --channel latest/stable --config database-name=test
 We are now ready to deploy the Charmed Apache Kyuubi K8s charm, and integrate it with the previously prepared charms:
 
 ```shell
-juju deploy kyuubi-k8s --channel 4.0/edge --trust --config expose-external=loadbalancer
+juju deploy kyuubi-k8s --channel 4.0/stable --trust --config expose-external=loadbalancer
 juju integrate kyuubi-k8s integration-hub 
 juju integrate kyuubi-k8s:auth-db auth-db
 juju integrate kyuubi-k8s data-integrator
@@ -165,7 +165,7 @@ If you want to generate and upload a sample dataset, feel free to use this [Kyuu
 
 ### Beeline
 
-[Beeline](https://cwiki.apache.org/confluence/display/hive/hiveserver2+clients#HiveServer2Clients-Beeline%E2%80%93CommandLineShell) is a CLI JDBC client, that is available to you via `spark-client`.
+[Beeline](https://hive.apache.org/docs/latest/user/hiveserver2-clients/) is a CLI JDBC client, that is available to you via `spark-client`.
 
 Use the `spark-client.beeline` command with the credentials from previous command to access 
 the endpoint with the `beeline` JDBC-compliant client:
