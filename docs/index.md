@@ -80,5 +80,6 @@ Explanation <explanation/index>
 :maxdepth: 1
 
 Release notes <reference/releases/index>
+Resources <reference/contacts>
 Contribute <contribute>
 ```
