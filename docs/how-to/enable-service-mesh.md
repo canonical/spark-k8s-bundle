@@ -156,7 +156,7 @@ kubectl get pods -A -l istio.io/dataplane-mode=ambient
 
 Once the ambient mesh is enabled, the Kyuubi pods should be in this list, and any workload pods created after enabling the mesh should also be in the same list. For example,
 
-```txt
+```text
 NAMESPACE     NAME                            READY   STATUS    RESTARTS   AGE
 spark         kyuubi-k8s-0                    2/2     Running   0          17m
 spark         integration-hub-k8s-0           2/2     Running   0          17m
