@@ -5,13 +5,13 @@ myst:
 ---
 
 (reference-releases-index)=
-# Releases
+# Release notes
 
 Charmed Apache Spark has the following stable revisions:
 
-* [2](reference-releases-revision-2)
-* [4](reference-releases-revision-4)
-* [6](reference-releases-revision-6)
+* [Revision 2](reference-releases-revision-2)
+* [Revision 4](reference-releases-revision-4)
+* [Revision 6](reference-releases-revision-6)
 
 ```{toctree}
 :titlesonly:
