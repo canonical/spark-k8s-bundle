@@ -17,7 +17,7 @@ This release most notably brings LDAP authentication for Kyuubi, experimental su
 **Breaking changes:** Charmed Apache Kyuubi must now be integrated with Apache ZooKeeper, including in single-unit deployments ([\#366](https://github.com/canonical/kyuubi-k8s-operator/pull/366)).
 To do an in-place upgrade, first deploy `zookeeper-k8s` with `juju deploy zookeeper-k8s --channel 3/stable` (3/edge for ARM64 support) and integrate with `juju integrate zookeeper-k8s kyuubi-k8s`. For multi-unit deployments, follow the [upgrade guide](how-to-apache-kyuubi-upgrade).
 The guide does not cover single-unit deployments.
-For single-unit deployments, run `juju refresh kyuubi-k8s --channel 3/stable`.
+For single-unit deployments, run `juju refresh kyuubi-k8s --channel 3.5/stable`.
 
 Charmhub: [`kyuubi-k8s`](https://charmhub.io/kyuubi-k8s?channel=3.5/stable) - [`spark-history-server-k8s`](https://charmhub.io/spark-history-server-k8s?channel=3/stable) - [`spark-integration-hub-k8s`](https://charmhub.io/spark-integration-hub-k8s?channel=3/stable) \| [Docs](https://canonical.com/data/spark/docs/3.5/) \| [Deploy guide](https://canonical.com/data/spark/docs/3.5/how-to/deploy/) \| [System requirements](https://canonical.com/data/spark/docs/3.5/reference/requirements/)
 
