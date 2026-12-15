@@ -5,7 +5,6 @@ myst:
 ---
 
 (how-to-monitoring)=
-
 # Enable and configure monitoring
 
 Charmed Apache Spark supports native integration with the Canonical Observability Stack (COS). If you want to enable monitoring on top of Charmed Apache Spark, make sure that you have a Juju model with COS correctly deployed.
@@ -21,7 +20,7 @@ Once COS is correctly deployed, to enable monitoring it is necessary to:
 
 ## Integrating and configuring with COS
 
-The Charmed Apache Spark solution can integrate with the Canonical Observability Stack (COS) natively, providing all the built-in configurations required to monitor your Spark workloads. The solution also includes charms like `grafana-agent-k8s`, `prometheus-pushgateway-k8s`, `prometheus-scrape-config-k8s`, `cos-configuration-k8s` that are necessary to integrate Charmed Spark with COS.
+The Charmed Apache Spark solution can integrate with the Canonical Observability Stack (COS) natively, providing all the built-in configurations required to monitor your Spark workloads. The solution also includes charms like `grafana-agent-k8s`, `opentelemetry-collector-k8s`, `prometheus-pushgateway-k8s`, `prometheus-scrape-config-k8s`, `cos-configuration-k8s` that are necessary to integrate Charmed Spark with COS.
 The actual COS bundle however, is not deployed alongside Charmed Spark, and thus needs to be deployed and integrated separately.
 
 To deploy the Canonical Observability Stack (COS), you must use the [COS Lite Terraform module](https://github.com/canonical/observability-stack/tree/main/terraform/cos-lite) maintained by Canonical's Observability team. This module packages the core monitoring components alongside their required integrations, including charms like `grafana-k8s`, `prometheus-k8s`, `alertmanager-k8s`, `loki-k8s` and many more. For step-by-step instructions on provisioning these resources, please refer to the [how-to deploy](./deploy/spark.md) guide.
@@ -69,8 +68,8 @@ They are used to forward executor and driver logs respectively to a Loki server.
 There are two ways to provide the `LOKI_URL` variables:
 
 1. Manually, via [Spark configuration](https://canonical.com/data/docs/spark/k8s/e-configuration):
-   - `spark.executorEnv.LOKI_URL` - for executors
-   - `spark.kubernetes.driverEnv.LOKI_URL` - for drivers
+   * `spark.executorEnv.LOKI_URL` - for executors
+   * `spark.kubernetes.driverEnv.LOKI_URL` - for drivers
 2. Using the [`logging` relation](https://charmhub.io/spark-integration-hub-k8s/integrations#logging)
    in an Integration Hub for Apache Spark charm either with the
    [Grafana-agent charm](https://charmhub.io/grafana-agent-k8s) (recommended) or
@@ -79,6 +78,15 @@ There are two ways to provide the `LOKI_URL` variables:
    ```shell
    juju integrate spark-integration-hub-k8s:logging grafana-agent-k8s:logging-provider
    ```
+
+The driver and executor logs exported to Loki are additionally labelled with the following labels such that it is easier to
+query them in in Loki: `container`, `job`, `filename`, `juju_application`, `juju_charm`, `juju_model`, `juju_model_uuid`, `juju_unit`, `snap_name`, `path`, `pebble_service`, `product`, `app`, `role`, `spark_job_id`, `user` and `pod`.
+
+For instance, the following query can be used in Loki to filter out only the logs from driver pods, using the `role` label:
+
+```sh
+curl https://<loki-address>/loki/api/v1/query_range?query={role="driver"}
+```
 
 ## Configure Apache Spark service account
 
@@ -124,7 +132,7 @@ directly (as explained in the
 [Spark client tutorial](https://discourse.charmhub.io/t/spark-client-snap-tutorial-spark-submit/8953)).
 ```
 
-## (Optional) Spark History Server and Charmed Apache Kyuubi
+## (Optional) Spark History Server and Charmed Apache Kyuubi 
 
 Both the Spark History Server and Charmed Apache Kyuubi charms come with the [JMX exporter](https://github.com/prometheus/jmx_exporter/).
 The metrics can be queried by accessing the `http://<history-server-unit-ip>:9101/metrics` and `http://<kyuubi-unit-ip>:10019/metrics` endpoints, respectively.
@@ -137,22 +145,28 @@ After setting up COS following the previous sections, you should have:
 
 - a Juju model running the COS component
 - Juju cross-model offers to integrate with the COS components
-- the `grafana-agent-k8s` charm running and consuming the offers
+- the `grafana-agent-k8s` (or `opentelemetry-collector-k8s`) charm running and consuming the offers
 
 ### Setup
 
-To benefit from the native COS support, integrate the charms with `grafana-agent`.
-For Spark History Server:
+To benefit from the native COS support, we need to integrate the charms with a telemetry collector agent.
+
+There are two telemetry collector agents that can be used -- Grafana Agent and the OpenTelemetry Collector agent.
+
+#### Grafana Agent
+
+```{note}
+Grafana Agent is not supported for Spark History Server and Charmed Apache Kyuubi charms behind Istio service mesh.
+For meshed setup, use OpenTelemetry Collector instead.
+```
+
+Integrate the Spark History Server and Charmed Apache Kyuubi charms with `grafana-agent` as follows:
 
 ```shell
 juju integrate grafana-agent-k8s spark-history-server-k8s:grafana-dashboard
 juju integrate grafana-agent-k8s spark-history-server-k8s:logging
 juju integrate grafana-agent-k8s spark-history-server-k8s:metrics-endpoint
-```
 
-For Charmed Apache Kyuubi:
-
-```shell
 juju integrate grafana-agent-k8s kyuubi-k8s:grafana-dashboard
 juju integrate grafana-agent-k8s kyuubi-k8s:logging
 juju integrate grafana-agent-k8s kyuubi-k8s:metrics-endpoint
@@ -160,7 +174,21 @@ juju integrate grafana-agent-k8s kyuubi-k8s:metrics-endpoint
 
 Wait for all components to settle down to the `active/idle` state on both models.
 
-Congratulations, the COS now monitors the two charms.
+#### OpenTelemetry Collector
+
+Integrate the Spark History Server and Charmed Apache Kyuubi charms with `opentelemetry-collector-agent` as follows:
+
+```shell
+juju integrate opentelemetry-collector-k8s spark-history-server-k8s:grafana-dashboard
+juju integrate opentelemetry-collector-k8s spark-history-server-k8s:logging
+juju integrate opentelemetry-collector-k8s spark-history-server-k8s:metrics-endpoint
+
+juju integrate opentelemetry-collector-k8s kyuubi-k8s:grafana-dashboard
+juju integrate opentelemetry-collector-k8s kyuubi-k8s:logging
+juju integrate opentelemetry-collector-k8s kyuubi-k8s:metrics-endpoint
+```
+
+Wait for all components to settle down to the `active/idle` state on both models.
 
 ## Customize dashboards and alert rules
 
