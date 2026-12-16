@@ -5,7 +5,8 @@ myst:
 ---
 
 (reference-contacts)=
-# Contacts
+(resources)=
+# Resources
 
 Chat with the Canonical Data Platform team in [Matrix](https://matrix.to/#/#charmhub-data-platform:ubuntu.com).
 

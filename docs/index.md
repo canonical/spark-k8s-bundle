@@ -77,6 +77,9 @@ Explanation <explanation/index>
 ```{toctree}
 :titlesonly:
 :hidden:
+:maxdepth: 1
 
+Release notes <reference/releases/index>
+Resources <reference/contacts>
 Contribute <contribute>
 ```
