@@ -60,6 +60,7 @@ postgres
 postgresql
 PR
 PVCs
+Pydantic
 Pygments
 pymarkdown
 QEMU
@@ -108,3 +109,4 @@ Ory
 middleware
 Entra
 stdlib
+callouts
