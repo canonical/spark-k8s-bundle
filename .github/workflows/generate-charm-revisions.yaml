@@ -31,6 +31,9 @@ jobs:
   generate-revisions:
     name: Generate revisions
     runs-on: ubuntu-22.04
+    environment:
+      name: edge
+      deployment: true
     timeout-minutes: 10
     outputs:
       tfvars-artifact-name: ${{ steps.artifact-name.outputs.value }}
@@ -54,7 +57,7 @@ jobs:
 
       - name: Run get-revisions script
         env:
-          CHARMCRAFT_AUTH: ${{ secrets.CHARMHUB_TOKEN }}
+          CHARMCRAFT_AUTH: ${{ secrets.CHARMHUB_TOKEN_EDGE }}
         run: |
           python3 .github/scripts/charms_promotions.py get-revisions \
             --format spec --file specs.yaml --output yaml \

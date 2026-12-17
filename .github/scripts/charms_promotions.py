@@ -96,7 +96,9 @@ class Charm:
                     "permission-required" in std_output
                     or "permission-required" in err_output
                 ):
-                    raise PermissionError(self.name)
+                    raise PermissionError(
+                        self.name, shlex.join(result.args), err_output or std_output
+                    )
                 else:
                     raise RuntimeError(
                         self.name, shlex.join(result.args), err_output or std_output
