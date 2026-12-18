@@ -530,7 +530,26 @@ To do this, you can use the `azcli` client snap:
 azcli storage blob upload --container-name <AZURE_CONTAINER> --name spark-events/a.tmp -f /dev/null
 ```
 
-## Use a local Python package with PySpark
+## Set up your local client
+
+The `spark-client` snap provides the command-line tools required
+to interact with a Charmed Apache Spark deployment, including
+`spark-submit`, `spark-shell` and `pyspark`.
+
+### Install the Spark client
+
+Install the `spark-client` snap on your machine:
+
+```shell
+sudo snap install spark-client --channel 3.5/stable
+```
+
+```{note}
+Use the `spark-client` track that matches your Apache Spark version.
+For example, use the `3.5` track for Apache Spark 3.5.
+```
+
+### Use a local Python package with PySpark
 
 You can configure the spark-client snap to see and access Python packages, installed locally, outside of the snap, which are not available in the PySpark shell by default.
 
